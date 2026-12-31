@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mission Crisis: disaster message triage</title>
+    <meta name="description" content="Try a coursework model that sorts disaster messages into critical, high and low priority, and see where it fails." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%23c0261c' d='M0 0h16v6H0z'/><path fill='%23f2b705' d='M0 6h16v5H0z'/><path fill='%23217a4b' d='M0 11h16v5H0z'/></svg>" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <header>
+      <p class="name">Mission Crisis</p>
+      <h1>Which message needs help first?</h1>
+      <p class="lead">
+        A machine learning study that sorts disaster messages by priority. Write a message, or try an example.
+      </p>
+      <p class="warning">
+        <strong>Not for real emergencies.</strong> In testing it missed 41% of critical messages.
+      </p>
+    </header>
+
+    <main>
+      <form id="form">
+        <label for="message">Message, in English</label>
+        <textarea id="message" rows="4" maxlength="1000" required>Three people are trapped under a collapsed building near the market. We need rescue urgently!</textarea>
+        <div class="row">
+          <label for="genre">Where it came from</label>
+          <select id="genre">
+            <option value="direct">Sent directly</option>
+            <option value="social">Social media</option>
+            <option value="news">News report</option>
+          </select>
+          <button id="submit" disabled>Loading the model…</button>
+        </div>
+      </form>
+
+      <section class="tag" aria-labelledby="verdict" aria-live="polite">
+        <p class="tag-label">The model says</p>
+        <h2 id="verdict">–</h2>
+        <ol id="chances"></ol>
+        <p id="words"></p>
+      </section>
+
+      <section class="examples">
+        <h2>Messages it handles well</h2>
+        <div id="good"></div>
+        <h2>Messages it gets wrong</h2>
+        <p>It learned from words, so it does not understand what is happening.</p>
+        <div id="bad"></div>
+      </section>
+
+      <section>
+        <h2>How well it works</h2>
+        <p id="summary"></p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Test results">
+          <table>
+            <thead>
+              <tr><th scope="col">Real priority</th><th scope="col">Said Critical</th><th scope="col">Said High</th><th scope="col">Said Low</th></tr>
+            </thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>What to know</h2>
+        <ul>
+          <li>It trained on about 18,000 real messages, many of them from the 2010 Haiti earthquake. The word “earthquake” alone often makes a message critical.</li>
+          <li>The dataset has no priority labels. I made them with a fixed rule from its aid categories, so “critical” means what my rule says, not what a responder decided.</li>
+          <li>The model runs in your browser. What you type is not sent anywhere.</li>
+          <li>The examples on this page are made up.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Machine learning coursework by Arpan Mukherjee.
+        <a href="https://github.com/Arpan7125/AIML/tree/main/CIA-3/mission-crisis-triage">Code, notebook and data source</a>
+      </p>
+    </footer>
+  </body>
+</html>

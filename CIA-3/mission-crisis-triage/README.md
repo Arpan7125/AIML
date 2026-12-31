@@ -5,11 +5,22 @@ An end-to-end ensemble ML pipeline that classifies incoming disaster messages in
 **Critical / High / Low** priority, so relief coordinators can route limited responder
 capacity to the most life-threatening requests first.
 
+**[Try the demo](https://arpan7125.github.io/AIML/)** — it runs in your browser, so what you type is not sent anywhere.
+
+![The demo rating a message as critical](figures/demo.png)
+
+> **Not for real emergencies.** On the test messages it missed 41% of the critical ones. It rates
+> "He is bleeding badly and we cannot stop it" as Low, and "I read a book about the 1906
+> earthquake" as Critical. Both examples are on the demo page.
+
 ## Files in this submission
 
 | File | Purpose |
 |---|---|
 | `Mission_Crisis_Disaster_Triage.ipynb` | Main notebook — full pipeline, already executed with real outputs |
+| `train.py` | Trains the winning model again and saves it for the demo |
+| `demo/` | The demo page, with the saved model in `demo/model/` |
+| `tests/` | Tests for the data preparation, the saved model and the page |
 | `pipeline.py` | Same pipeline as a plain script (jupytext "percent" format — every `# %%` is one notebook cell) |
 | `data/disaster_messages.csv`, `data/disaster_categories.csv` | Raw dataset (see citation below) |
 | `figures/` | Saved EDA, model-comparison, confusion-matrix, and SHAP plots |
@@ -64,16 +75,35 @@ budget: `RandomizedSearchCV` grids are deliberately small (2-fold, 3 candidates)
 pipeline finishes in a few minutes on modest hardware; widen `rf_param_dist` /
 `xgb_param_dist` in Section 4 for a more exhaustive search if you have more compute.
 
+## The saved model and its tests
+
+```bash
+pip install -r requirements.txt
+python train.py            # trains the model and saves it (about a minute)
+python train.py --check    # trains it again and compares with the saved results
+python -m pytest tests
+node --test tests/triage.test.js
+```
+
+`train.py` repeats only the notebook's winning model, with the settings its search chose, and gets
+the same accuracy and macro-F1. The critical recall is 0.590 against the notebook's 0.588, because
+library versions differ. The JavaScript test runs the browser version on all 3,898 test messages
+and checks that it gives the same probabilities as Python. GitHub runs all of this before it
+publishes the page.
+
+The dataset has no priority labels, so the scores say how well the model copies the rule above, not
+how well it matches a responder's judgement.
+
 ## Headline results (held-out test set, never touched during tuning)
 
 | Model | Accuracy | F1 (macro) | ROC-AUC (OvR, macro) | Critical-class recall |
 |---|---|---|---|---|
-| Baseline — Decision Tree | 0.622 | 0.607 | 0.753 | 0.457 |
-| Bagging — Random Forest | 0.690 | 0.683 | 0.833 | 0.570 |
-| Boosting — XGBoost | 0.708 | 0.701 | 0.854 | 0.610 |
-| **Stacking (RF + XGB + LogReg)** | **0.723** | **0.714** | **0.861** | 0.589 |
+| Baseline — Decision Tree | 0.621 | 0.606 | 0.754 | 0.465 |
+| Bagging — Random Forest | 0.687 | 0.681 | 0.832 | 0.589 |
+| Boosting — XGBoost | 0.709 | 0.701 | 0.854 | 0.609 |
+| **Stacking (RF + XGB + LogReg)** | **0.724** | **0.714** | **0.861** | 0.588 |
 
-The stacking ensemble wins on macro-F1 and ROC-AUC (+17.6% relative macro-F1 over baseline);
+The stacking ensemble wins on macro-F1 and ROC-AUC (+17.9% relative macro-F1 over baseline);
 XGBoost alone has the single best Critical-class recall. Both numbers are reported explicitly
 because, for this use case, missing a Critical message is the costlier error — see
 `ethics_statement.md`.

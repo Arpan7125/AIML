@@ -1,0 +1,5 @@
+*.gz binary
+*.png binary
+CIA-3/mission-crisis-triage/demo/** text=auto eol=lf
+CIA-3/mission-crisis-triage/demo/model/*.gz binary
+CIA-3/mission-crisis-triage/tests/** text eol=lf
