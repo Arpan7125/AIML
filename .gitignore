@@ -17,3 +17,8 @@ __pycache__/
 Thumbs.db
 
 .pytest_cache/
+
+# Survey answers from classmates: keep these private
+Lab03/*.xlsx
+Lab03/student_survey.csv
+ClassActivity_09_07_26/*.xlsx
